@@ -211,6 +211,10 @@ body {
   color: var(--accent-color);
 }
 
+.bg-accent {
+  background-color: var(--accent-color) !important;
+}
+
 .bg-surface {
   background-color: var(--bg-surface);
 }

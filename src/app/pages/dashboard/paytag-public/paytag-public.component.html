@@ -1,0 +1,127 @@
+<div class="container py-5">
+  @if (isLoading()) {
+    <div class="row justify-content-center">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    </div>
+  } @else if (payTag()) {
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <!-- PayTag Card -->
+        <div class="card shadow-lg border-0">
+          <div class="card-body p-4 p-md-5 text-center">
+            <div class="mb-4">
+              <span class="badge bg-accent text-white mb-3">PayTag</span>
+              <h1 class="display-5 fw-bold mb-2">
+                {{ payTag()?.handle }}.paytag.base.eth
+              </h1>
+              <p class="lead text-secondary">{{ payTag()?.displayName }}</p>
+            </div>
+
+            <!-- QR Code -->
+            <div class="qr-code-container d-inline-block mb-4">
+              <canvas #qrCanvas></canvas>
+            </div>
+
+            <!-- Wallet Address -->
+            <div class="mb-4">
+              <p class="text-muted small mb-2">Wallet Address</p>
+              <div class="input-group">
+                <input
+                  type="text"
+                  class="form-control text-center"
+                  [value]="payTag()?.walletAddress"
+                  readonly
+                />
+                <button
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  (click)="copyAddress()"
+                  [class.copied]="addressCopied()"
+                >
+                  {{ addressCopied() ? '✓' : 'Copy' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Share Button -->
+            <div class="mb-4">
+              <button class="btn btn-primary btn-lg me-2" (click)="copyLink()">
+                {{ linkCopied() ? '✓ Link Copied' : 'Copy Link' }}
+              </button>
+              @if (canShare()) {
+                <button class="btn btn-outline-primary btn-lg" (click)="share()">
+                  Share
+                </button>
+              }
+            </div>
+
+            <!-- Instructions -->
+            <div class="card bg-light border-0">
+              <div class="card-body">
+                <h5 class="mb-3">How to Send Payment</h5>
+                <div class="row text-start">
+                  <div class="col-12 col-md-6 mb-3 mb-md-0">
+                    <h6>📱 Option 1: Scan QR Code</h6>
+                    <p class="small text-muted mb-0">
+                      Use your crypto wallet app to scan the QR code above and send payment
+                    </p>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <h6>💳 Option 2: Copy Address</h6>
+                    <p class="small text-muted mb-0">
+                      Copy the wallet address and paste it in your crypto wallet to send payment
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Supported Assets -->
+            <div class="mt-4">
+              <p class="text-muted small mb-2">Supported Assets</p>
+              <div class="d-flex justify-content-center gap-3">
+                <div class="card border">
+                  <div class="card-body py-2 px-3">
+                    <strong>USDC</strong>
+                    <small class="text-muted d-block">on Base</small>
+                  </div>
+                </div>
+                <div class="card border">
+                  <div class="card-body py-2 px-3">
+                    <strong>ETH</strong>
+                    <small class="text-muted d-block">on Base</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-4">
+          <p class="text-muted">
+            Powered by <strong>PayTag</strong> · 
+            <a href="/" class="text-primary">Create your own PayTag</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  } @else if (notFound()) {
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-6 text-center py-5">
+        <div class="empty-state">
+          <div class="empty-state-icon">😕</div>
+          <div class="empty-state-title">PayTag Not Found</div>
+          <div class="empty-state-description">
+            The PayTag you're looking for doesn't exist or has been deactivated.
+          </div>
+          <a href="/" class="btn btn-primary mt-3">Go to Homepage</a>
+        </div>
+      </div>
+    </div>
+  }
+</div>

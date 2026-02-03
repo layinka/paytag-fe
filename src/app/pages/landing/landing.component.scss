@@ -1,0 +1,20 @@
+.hero-section {
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg-primary) 100%);
+}
+
+.feature-icon {
+  display: inline-block;
+}
+
+.qr-placeholder {
+  border: 2px dashed var(--border-color);
+  border-radius: 8px;
+}
+
+.min-vh-100 {
+  min-height: 100vh;
+}
+
+section {
+  scroll-margin-top: 2rem;
+}

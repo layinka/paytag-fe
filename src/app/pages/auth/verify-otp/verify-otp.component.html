@@ -1,0 +1,76 @@
+<div class="container">
+  <div class="row justify-content-center min-vh-100 align-items-center">
+    <div class="col-12 col-md-6 col-lg-5">
+      <div class="card shadow-custom">
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <h2 class="mb-2">Verify Your Email</h2>
+            <p class="text-secondary">
+              We sent a 6-digit code to<br />
+              <strong>{{ email() }}</strong>
+            </p>
+          </div>
+
+          @if (errorMessage()) {
+            <div class="alert alert-danger" role="alert">
+              {{ errorMessage() }}
+            </div>
+          }
+
+          @if (successMessage()) {
+            <div class="alert alert-success" role="alert">
+              {{ successMessage() }}
+            </div>
+          }
+
+          <form (ngSubmit)="onVerify()" #otpForm="ngForm">
+            <div class="mb-4">
+              <label for="code" class="form-label">Verification Code</label>
+              <input
+                type="text"
+                class="form-control form-control-lg text-center code-input"
+                id="code"
+                name="code"
+                [(ngModel)]="code"
+                placeholder="000000"
+                required
+                maxlength="6"
+                pattern="[0-9]{6}"
+                #codeInput="ngModel"
+                [class.is-invalid]="codeInput.invalid && codeInput.touched"
+              />
+              @if (codeInput.invalid && codeInput.touched) {
+                <div class="invalid-feedback">
+                  Please enter a 6-digit code
+                </div>
+              }
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg w-100 mb-3"
+              [disabled]="otpForm.invalid || isLoading()"
+            >
+              {{ isLoading() ? 'Verifying...' : 'Verify' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary w-100"
+              (click)="resendCode()"
+              [disabled]="isResending() || canResendIn() > 0"
+            >
+              {{ isResending() ? 'Sending...' : canResendIn() > 0 ? 'Resend in ' + canResendIn() + 's' : 'Resend Code' }}
+            </button>
+          </form>
+
+          <div class="text-center mt-4">
+            <a (click)="changeEmail()" class="text-primary" style="cursor: pointer;">
+              Use a different email
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

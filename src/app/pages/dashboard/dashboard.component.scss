@@ -1,0 +1,16 @@
+.qr-code-container canvas {
+  max-width: 200px;
+  height: auto;
+}
+
+.copy-button.copied {
+  background-color: var(--accent-color);
+  color: white;
+  border-color: var(--accent-color);
+}
+
+@media (max-width: 768px) {
+  .qr-code-container canvas {
+    max-width: 150px;
+  }
+}

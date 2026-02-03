@@ -1,0 +1,148 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <h2 class="mb-2">Create Your PayTag</h2>
+            <p class="text-secondary">Choose a unique handle for receiving payments</p>
+          </div>
+
+          @if (errorMessage()) {
+            <div class="alert alert-danger" role="alert">
+              {{ errorMessage() }}
+            </div>
+          }
+
+          @if (successMessage()) {
+            <div class="alert alert-success" role="alert">
+              {{ successMessage() }}
+            </div>
+          }
+
+          <form (ngSubmit)="onSubmit()" #createForm="ngForm">
+            <!-- Handle Input -->
+            <div class="mb-4">
+              <label for="handle" class="form-label">PayTag Handle *</label>
+              <div class="input-group input-group-lg">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="handle"
+                  name="handle"
+                  [(ngModel)]="handle"
+                  (ngModelChange)="onHandleChange()"
+                  placeholder="yinka"
+                  required
+                  minlength="3"
+                  maxlength="20"
+                  pattern="^[a-z0-9-]+$"
+                  #handleInput="ngModel"
+                  [class.is-invalid]="handleInput.invalid && handleInput.touched"
+                  [class.is-valid]="handleInput.valid && isAvailable() === true"
+                />
+                <span class="input-group-text">.paytag.base.eth</span>
+              </div>
+              
+              @if (handleInput.invalid && handleInput.touched) {
+                <div class="text-danger small mt-1">
+                  @if (handleInput.errors?.['required']) {
+                    Handle is required
+                  } @else if (handleInput.errors?.['minlength']) {
+                    Handle must be at least 3 characters
+                  } @else if (handleInput.errors?.['maxlength']) {
+                    Handle must be at most 20 characters
+                  } @else if (handleInput.errors?.['pattern']) {
+                    Only lowercase letters, numbers, and hyphens allowed
+                  }
+                </div>
+              }
+
+              @if (isChecking()) {
+                <div class="text-muted small mt-1">
+                  Checking availability...
+                </div>
+              } @else if (isAvailable() === true) {
+                <div class="text-success small mt-1">
+                  ✓ Handle is available
+                </div>
+              } @else if (isAvailable() === false) {
+                <div class="text-danger small mt-1">
+                  ✗ Handle is already taken
+                </div>
+              }
+
+              <small class="text-muted">
+                Choose a memorable handle. This will be your PayTag identity.
+              </small>
+            </div>
+
+            <!-- Display Name Input -->
+            <div class="mb-4">
+              <label for="displayName" class="form-label">Display Name (Optional)</label>
+              <input
+                type="text"
+                class="form-control"
+                id="displayName"
+                name="displayName"
+                [(ngModel)]="displayName"
+                placeholder="Yinka Adewale"
+                maxlength="50"
+              />
+              <small class="text-muted">
+                This name will be shown on your public PayTag page
+              </small>
+            </div>
+
+            <!-- Preview -->
+            @if (handle && handleInput.valid) {
+              <div class="card bg-light border-0 mb-4">
+                <div class="card-body">
+                  <h6 class="mb-2">Preview</h6>
+                  <p class="mb-1">
+                    <strong>{{ handle }}.paytag.base.eth</strong>
+                  </p>
+                  @if (displayName) {
+                    <p class="text-muted small mb-0">{{ displayName }}</p>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg w-100"
+              [disabled]="createForm.invalid || isLoading() || isAvailable() !== true"
+            >
+              {{ isLoading() ? 'Creating...' : 'Create PayTag' }}
+            </button>
+
+            <div class="text-center mt-3">
+              <button
+                type="button"
+                class="btn btn-link text-muted"
+                (click)="goBack()"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Info Card -->
+      <div class="card border-0 bg-light mt-3">
+        <div class="card-body">
+          <h6>💡 Tips for choosing a PayTag</h6>
+          <ul class="mb-0 small text-muted">
+            <li>Keep it short and memorable</li>
+            <li>Use your name, brand, or nickname</li>
+            <li>Avoid special characters (only a-z, 0-9, and hyphens)</li>
+            <li>You can only create one PayTag per account</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

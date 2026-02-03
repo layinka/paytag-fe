@@ -22,14 +22,6 @@ export class NavbarComponent {
   private menuOpen = false;
   private dropdownOpen = false;
 
-  isMenuOpen(): boolean {
-    return this.menuOpen;
-  }
-
-  isDropdownOpen(): boolean {
-    return this.dropdownOpen;
-  }
-
   toggleMenu(): void {
     this.menuOpen = !this.menuOpen;
   }
