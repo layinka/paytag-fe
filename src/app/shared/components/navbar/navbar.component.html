@@ -1,0 +1,62 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-surface border-bottom sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" routerLink="/">
+      <span class="text-primary-custom">PayTag</span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen()"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" [class.show]="isMenuOpen()">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        @if (isAuthenticated()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/app" routerLinkActive="active">
+              Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/app/payments" routerLinkActive="active">
+              Payments
+            </a>
+          </li>
+          <li class="nav-item dropdown" #dropdown>
+            <a
+              class="nav-link dropdown-toggle"
+              href="#"
+              role="button"
+              (click)="toggleDropdown($event)"
+              [attr.aria-expanded]="isDropdownOpen()"
+            >
+              {{ userEmail() }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" [class.show]="isDropdownOpen()">
+              <li>
+                <a class="dropdown-item" href="#" (click)="logout($event)">
+                  Logout
+                </a>
+              </li>
+            </ul>
+          </li>
+        } @else {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/auth">
+              Sign In
+            </a>
+          </li>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-primary" routerLink="/auth">
+              Get Started
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</nav>
