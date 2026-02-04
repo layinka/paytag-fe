@@ -23,15 +23,12 @@
           <div class="card-body p-4">
             <div class="text-center mb-3">
               <div class="badge bg-accent text-white mb-2">Example PayTag</div>
-              <h3 class="mb-1">adam.paytag.base.eth</h3>
+              <h3 class="mb-1">{{ examplePayTag }}.paytag.base.eth</h3>
               <p class="text-muted small">Share this to receive payments</p>
             </div>
             <div class="p-3 bg-light rounded text-center">
               <div class="mb-2">
-                <svg width="120" height="120" viewBox="0 0 120 120" class="qr-placeholder">
-                  <rect width="120" height="120" fill="#e5e7eb" rx="8"/>
-                  <text x="50%" y="50%" text-anchor="middle" dy=".3em" fill="#6b7280" font-size="12">QR Code</text>
-                </svg>
+                <img *ngIf="qrCodeDataUrl" [src]="qrCodeDataUrl" alt="PayTag QR Code" class="qr-code" />
               </div>
               <p class="small text-muted mb-0">Scan to pay with crypto</p>
             </div>

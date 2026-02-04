@@ -1,0 +1,12 @@
+code {
+  background-color: var(--bg-primary);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  word-break: break-all;
+}
+
+@media print {
+  .btn, footer, .text-center:last-child {
+    display: none !important;
+  }
+}

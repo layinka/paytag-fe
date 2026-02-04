@@ -1,5 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap, catchError, of, map } from 'rxjs';
+import { createPublicClient, http, Address, erc20Abi, formatUnits } from 'viem';
+import { base, baseSepolia } from 'viem/chains';
 import { ApiService } from './api.service';
 import { 
   PayTag, 
@@ -7,6 +9,7 @@ import {
   PayTagPayments, 
   WalletBalance 
 } from '../models/api.models';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -33,9 +36,114 @@ export class PaytagService {
 
   /**
    * Get PayTag wallet balance (public)
+   * Uses viem to fetch real on-chain balances
    */
-  getPayTagBalance(handle: string): Observable<WalletBalance> {
-    return this.apiService.get<WalletBalance>(`/v1/paytags/${handle}/balance`);
+  async getPayTagBalance(handle: string) {
+    try {
+      // First get the PayTag to get the wallet address
+      const payTag = await this.getPayTagByHandle(handle).toPromise();
+      
+      if (!payTag) {
+        throw new Error('PayTag not found');
+      }
+
+            
+      // Fetch on-chain balances
+      const balances = await this.fetchOnChainBalances(payTag.walletAddress as Address);
+      console.log('Fetching balances for:', payTag.walletAddress, balances);
+      return {
+        walletAddress: payTag.walletAddress,
+        balances
+      };
+    } catch (error) {
+      console.error('Error fetching balances:', error);
+      return {
+        walletAddress: '',
+        balances: []
+      };
+    }
+  }
+
+  /**
+   * Fetch on-chain balances for all configured assets and chains
+   */
+  private async fetchOnChainBalances(walletAddress: Address) {
+    const balances = [];
+    
+    const chains = [
+      { 
+        chain: baseSepolia, 
+        key: 'BASE_SEPOLIA',
+        name: 'Base Sepolia'
+      },
+      { 
+        chain: base, 
+        key: 'BASE',
+        name: 'Base'
+      }
+    ];
+
+    // Fetch balances for each chain
+    for (const { chain, key, name } of chains) {
+      const client = createPublicClient({
+        chain,
+        transport: http()
+      });
+
+      // Fetch balances for each asset
+      for (const [assetSymbol, addresses] of Object.entries(environment.assets)) {
+        const assetAddress = (addresses as any)[key];
+        
+        if (!assetAddress) continue;
+
+        try {
+          let balance: bigint;
+          let decimals: number;
+
+          // Check if it's native asset (zero address)
+          if (assetAddress === '0x0000000000000000000000000000000000000000') {
+            // Native ETH
+            balance = await client.getBalance({ address: walletAddress });
+            decimals = 18;
+          } else {
+            // ERC20 token
+            const [tokenBalance, tokenDecimals] = await Promise.all([
+              client.readContract({
+                address: assetAddress as Address,
+                abi: erc20Abi,
+                functionName: 'balanceOf',
+                args: [walletAddress]
+              }),
+              client.readContract({
+                address: assetAddress as Address,
+                abi: erc20Abi,
+                functionName: 'decimals'
+              })
+            ]);
+            balance = tokenBalance as bigint;
+            decimals = tokenDecimals as number;
+          }
+
+          // Only include non-zero balances
+          if (balance > 0n) {
+            balances.push({
+              token: {
+                id: assetAddress,
+                blockchain: key,
+                name: assetSymbol === 'ETH' ? 'Ethereum' : 'USD Coin',
+                symbol: assetSymbol,
+                decimals
+              },
+              amount: formatUnits(balance, decimals)
+            });
+          }
+        } catch (error) {
+          console.error(`Error fetching ${assetSymbol} balance on ${name}:`, error);
+        }
+      }
+    }
+
+    return balances;
   }
 
   /**

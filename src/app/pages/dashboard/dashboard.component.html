@@ -99,7 +99,7 @@
                           </div>
                           <span class="badge bg-primary">{{ balance.token?.blockchain || 'BASE' }}</span>
                         </div>
-                        <h4 class="mb-3">{{ formatBalance(balance.amount, balance.token?.decimals || 18) }}</h4>
+                        <h4 class="mb-3">{{ balance.amount | number:'1.2-2' }}</h4>
                         <div class="d-flex gap-2">
                           <button class="btn btn-sm btn-outline-primary" disabled>
                             <small>Send via PayTag</small>

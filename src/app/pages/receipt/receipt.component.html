@@ -1,0 +1,139 @@
+<div class="container py-5">
+  @if (isLoading()) {
+    <div class="row justify-content-center">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    </div>
+  } @else if (receipt()) {
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <!-- Receipt Card -->
+        <div class="card shadow-lg border-0">
+          <div class="card-body p-4 p-md-5">
+            <!-- Header -->
+            <div class="text-center mb-4 pb-4 border-bottom">
+              <div class="mb-3">
+                <span class="badge bg-success text-white">✓ Payment Receipt</span>
+              </div>
+              <h2 class="mb-0">Payment Successful</h2>
+            </div>
+
+            <!-- Amount -->
+            <div class="text-center mb-4 pb-4 border-bottom">
+              <p class="text-muted mb-2">Amount</p>
+              <h1 class="display-4 fw-bold text-success mb-0">
+                {{ formatAmount(receipt()!.amountUSDC) }} {{ receipt()!.asset }}
+              </h1>
+            </div>
+
+            <!-- Details -->
+            <div class="mb-4">
+              <h5 class="mb-3">Payment Details</h5>
+              
+              <div class="row mb-3">
+                <div class="col-5 text-muted">To</div>
+                <div class="col-7">
+                  <strong>{{ receipt()!.paytagHandle }}.paytag.base.eth</strong>
+                  <div class="small text-muted">{{ receipt()!.displayName }}</div>
+                </div>
+              </div>
+
+              @if (receipt()!.fromAddress) {
+                <div class="row mb-3">
+                  <div class="col-5 text-muted">From</div>
+                  <div class="col-7">
+                    <code class="small">{{ truncateAddress(receipt()!.fromAddress!) }}</code>
+                  </div>
+                </div>
+              }
+
+              <div class="row mb-3">
+                <div class="col-5 text-muted">Network</div>
+                <div class="col-7">
+                  <span class="badge bg-primary">{{ receipt()!.chain }}</span>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <div class="col-5 text-muted">Status</div>
+                <div class="col-7">
+                  <span [class]="'badge badge-' + receipt()!.status">
+                    {{ receipt()!.status }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <div class="col-5 text-muted">Date</div>
+                <div class="col-7">
+                  {{ formatDate(receipt()!.createdAt) }}
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-5 text-muted">Receipt ID</div>
+                <div class="col-7">
+                  <code class="small">{{ receipt()!.receiptPublicId }}</code>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transaction Hash -->
+            <div class="card bg-light border-0 mb-4">
+              <div class="card-body">
+                <p class="text-muted small mb-2">Transaction Hash</p>
+                <div class="d-flex align-items-center">
+                  <code class="flex-grow-1 small">{{ receipt()!.txHash }}</code>
+                  <button
+                    class="btn btn-sm btn-outline-secondary ms-2"
+                    (click)="copyTxHash()"
+                    [class.copied]="txHashCopied()"
+                  >
+                    {{ txHashCopied() ? '✓' : 'Copy' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-grid gap-2">
+              <a
+                [href]="getBlockExplorerUrl(receipt()!.txHash)"
+                target="_blank"
+                class="btn btn-primary"
+              >
+                View on Block Explorer
+              </a>
+              <button class="btn btn-outline-secondary" (click)="printReceipt()">
+                Print Receipt
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-4">
+          <p class="text-muted">
+            <a href="/" class="text-primary">Create your own PayTag</a> to start receiving payments
+          </p>
+        </div>
+      </div>
+    </div>
+  } @else if (notFound()) {
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-6 text-center py-5">
+        <div class="empty-state">
+          <div class="empty-state-icon">📄</div>
+          <div class="empty-state-title">Receipt Not Found</div>
+          <div class="empty-state-description">
+            The receipt you're looking for doesn't exist or has been removed.
+          </div>
+          <a href="/" class="btn btn-primary mt-3">Go to Homepage</a>
+        </div>
+      </div>
+    </div>
+  }
+</div>

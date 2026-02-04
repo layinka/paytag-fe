@@ -57,14 +57,18 @@ export class PaytagPublicComponent implements OnInit {
   }
 
   private async generateQRCode(): Promise<void> {
-    const address = this.payTag()?.walletAddress;
-    if (!address) return;
+    const payTag = this.payTag();
+    if (!payTag) return;
 
     try {
+      // Use ethereum: prefix with wallet address and Base chain ID (8453)
+      // This ensures wallets send on the correct network
+      const ethereumUri = `ethereum:${payTag.walletAddress}@8453`;
+
       setTimeout(async () => {
         const canvas = document.querySelector('canvas');
         if (canvas) {
-          await QRCode.toCanvas(canvas, address, {
+          await QRCode.toCanvas(canvas, ethereumUri, {
             width: 250,
             margin: 2,
             color: {
@@ -80,7 +84,9 @@ export class PaytagPublicComponent implements OnInit {
   }
 
   copyLink(): void {
-    const url = window.location.href;
+    const handle = `${this.payTag()?.handle}.paytag.base.eth`;
+    if (!handle) return;
+    const url = handle;
     navigator.clipboard.writeText(url).then(() => {
       this.linkCopied.set(true);
       setTimeout(() => this.linkCopied.set(false), 2000);

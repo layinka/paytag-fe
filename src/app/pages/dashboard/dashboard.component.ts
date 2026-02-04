@@ -67,20 +67,21 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  private loadBalances(): void {
+  private async loadBalances() {
     const handle = this.payTag()?.handle;
     if (!handle) return;
 
     this.isLoadingBalances.set(true);
-    this.paytagService.getPayTagBalance(handle).subscribe({
-      next: (balanceData) => {
-        this.isLoadingBalances.set(false);
-        this.balances.set(balanceData.balances);
-      },
-      error: () => {
-        this.isLoadingBalances.set(false);
-      }
-    });
+    try{
+      const balanceData = await this.paytagService.getPayTagBalance(handle);
+      this.balances.set(balanceData.balances)
+    }catch(e){
+      console.error('error loading balances:',e);
+      
+    }
+    finally{
+      this.isLoadingBalances.set(false);
+    }
   }
 
   private loadRecentPayments(): void {
@@ -100,15 +101,19 @@ export class DashboardComponent implements OnInit {
   }
 
   private async generateQRCode(): Promise<void> {
-    const url = this.shareableUrl();
-    if (!url) return;
+    const payTag = this.payTag();
+    if (!payTag) return;
 
     try {
+      // Use ethereum: prefix with wallet address and Base chain ID (8453)
+      // This ensures wallets send on the correct network
+      const ethereumUri = `ethereum:${payTag.walletAddress}@8453`;
+
       // Wait for next tick to ensure canvas is rendered
       setTimeout(async () => {
         const canvas = document.querySelector('canvas');
         if (canvas) {
-          await QRCode.toCanvas(canvas, url, {
+          await QRCode.toCanvas(canvas, ethereumUri, {
             width: 200,
             margin: 2,
             color: {
@@ -148,7 +153,7 @@ export class DashboardComponent implements OnInit {
   }
 
   formatPaymentAmount(amount: string): string {
-    const value = parseFloat(amount) / 1e6; // Assuming 6 decimals for USDC
+    const value = parseFloat(amount); // 1e6; // Assuming 6 decimals for USDC
     return value.toFixed(2);
   }
 
