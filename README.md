@@ -204,15 +204,6 @@ rm -rf node_modules package-lock.json
 npm install
 ```
 
-## Future Enhancements
-
-- [ ] Wallet Connect integration
-- [ ] Send payments via PayTag
-- [ ] Withdraw to bank account
-- [ ] Multi-language support
-- [ ] Dark mode
-- [ ] Payment notifications
-
 ## License
 
 MIT
