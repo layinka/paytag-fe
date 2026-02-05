@@ -10,6 +10,49 @@
   }
 }
 
+.trust-badges-card {
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+  border: 2px solid #7dd3fc;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+  
+  .trust-badges-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0c4a6e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 1rem;
+  }
+}
+
+.trust-badge-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  &:has(.text-success) {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  }
+  
+  &:has(.text-primary) {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  }
+  
+  &:has(.text-info) {
+    background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%);
+  }
+}
+
 @media (max-width: 768px) {
   .qr-code-container canvas {
     max-width: 200px;

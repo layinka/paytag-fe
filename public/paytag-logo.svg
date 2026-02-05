@@ -1,0 +1,40 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Circle -->
+  <circle cx="100" cy="100" r="90" fill="url(#gradient)" opacity="0.1"/>
+  
+  <!-- Main Rounded Square -->
+  <rect x="40" y="40" width="120" height="120" rx="24" fill="url(#gradient)"/>
+  
+  <!-- Letter P -->
+  <g transform="translate(70, 60)">
+    <!-- Vertical line of P -->
+    <rect x="0" y="0" width="12" height="80" rx="6" fill="white"/>
+    
+    <!-- Top curve of P -->
+    <path d="M12 20 L35 20 Q50 20 50 35 Q50 50 35 50 L12 50" 
+          fill="white"/>
+  </g>
+  
+  <!-- Small Tag Icon (top right corner) -->
+  <g transform="translate(130, 55)">
+    <path d="M0 0 L15 0 L15 15 L0 15 Z" fill="white" opacity="0.9" rx="2"/>
+    <circle cx="11" cy="4" r="2" fill="url(#gradient)"/>
+  </g>
+  
+  <!-- Blockchain dots (bottom right) -->
+  <g opacity="0.9">
+    <circle cx="125" cy="135" r="3" fill="white"/>
+    <circle cx="135" cy="135" r="3" fill="white"/>
+    <circle cx="145" cy="135" r="3" fill="white"/>
+    <line x1="128" y1="135" x2="132" y2="135" stroke="white" stroke-width="2"/>
+    <line x1="138" y1="135" x2="142" y2="135" stroke="white" stroke-width="2"/>
+  </g>
+  
+  <!-- Gradients -->
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+</svg>
