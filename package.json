@@ -33,6 +33,7 @@
     "@angular/build": "^21.1.2",
     "@angular/cli": "^21.1.2",
     "@angular/compiler-cli": "^21.1.0",
+    "@angular/localize": "^21.1.0",
     "@types/qrcode": "^1.5.5",
     "jsdom": "^27.1.0",
     "typescript": "~5.9.2",

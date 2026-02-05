@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ReceiptService } from '../../core/services/receipt.service';
 import { Receipt } from '../../core/models/api.models';
+import { getStatusBadgeClass } from '../../shared/utils/badge.utils';
 
 @Component({
   selector: 'app-receipt',
@@ -19,6 +20,11 @@ export class ReceiptComponent implements OnInit {
   isLoading = signal(true);
   notFound = signal(false);
   txHashCopied = signal(false);
+  blobIdCopied = signal(false);
+  hashCopied = signal(false);
+
+  // Utility functions
+  getStatusBadgeClass = getStatusBadgeClass;
 
   ngOnInit(): void {
     this.route.params.subscribe(params => {
@@ -48,7 +54,7 @@ export class ReceiptComponent implements OnInit {
   }
 
   formatAmount(amount: string): string {
-    const value = parseFloat(amount) / 1e6;
+    const value = parseFloat(amount);
     return value.toFixed(2);
   }
 
@@ -78,9 +84,27 @@ export class ReceiptComponent implements OnInit {
     });
   }
 
-  getBlockExplorerUrl(txHash: string): string {
-    return `https://basescan.org/tx/${txHash}`;
+  copyBlobId(): void {
+    const blobId = this.receipt()?.walrusBlobId;
+    if (!blobId) return;
+
+    navigator.clipboard.writeText(blobId).then(() => {
+      this.blobIdCopied.set(true);
+      setTimeout(() => this.blobIdCopied.set(false), 2000);
+    });
   }
+
+  copyHash(): void {
+    const hash = this.receipt()?.receiptHash;
+    if (!hash) return;
+
+    navigator.clipboard.writeText(hash).then(() => {
+      this.hashCopied.set(true);
+      setTimeout(() => this.hashCopied.set(false), 2000);
+    });
+  }
+
+
 
   printReceipt(): void {
     window.print();

@@ -6,7 +6,20 @@ code {
 }
 
 @media print {
-  .btn, footer, .text-center:last-child {
+  .btn {
     display: none !important;
+  }
+  
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #dee2e6 !important;
+  }
+  
+  .text-center:last-child {
+    display: none !important;
+  }
+  
+  @page {
+    margin: 1cm;
   }
 }

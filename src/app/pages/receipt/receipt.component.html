@@ -25,7 +25,7 @@
             <div class="text-center mb-4 pb-4 border-bottom">
               <p class="text-muted mb-2">Amount</p>
               <h1 class="display-4 fw-bold text-success mb-0">
-                {{ formatAmount(receipt()!.amountUSDC) }} {{ receipt()!.asset }}
+                {{ formatAmount(receipt()!.amountUSDC) }} {{ receipt()!.assetIn }}
               </h1>
             </div>
 
@@ -36,8 +36,10 @@
               <div class="row mb-3">
                 <div class="col-5 text-muted">To</div>
                 <div class="col-7">
-                  <strong>{{ receipt()!.paytagHandle }}.paytag.base.eth</strong>
-                  <div class="small text-muted">{{ receipt()!.displayName }}</div>
+                  <strong>{{ receipt()!.paytagName }}</strong>
+                  @if (receipt()!.displayName) {
+                    <div class="small text-muted">{{ receipt()!.displayName }}</div>
+                  }
                 </div>
               </div>
 
@@ -60,7 +62,7 @@
               <div class="row mb-3">
                 <div class="col-5 text-muted">Status</div>
                 <div class="col-7">
-                  <span [class]="'badge badge-' + receipt()!.status">
+                  <span [class]="getStatusBadgeClass(receipt()!.status)">
                     {{ receipt()!.status }}
                   </span>
                 </div>
@@ -72,6 +74,15 @@
                   {{ formatDate(receipt()!.createdAt) }}
                 </div>
               </div>
+
+              @if (receipt()!.blockTimestamp) {
+                <div class="row mb-3">
+                  <div class="col-5 text-muted">Block Timestamp</div>
+                  <div class="col-7">
+                    {{ formatDate(receipt()!.blockTimestamp!) }}
+                  </div>
+                </div>
+              }
 
               <div class="row">
                 <div class="col-5 text-muted">Receipt ID</div>
@@ -100,17 +111,80 @@
 
             <!-- Actions -->
             <div class="d-grid gap-2">
-              <a
-                [href]="getBlockExplorerUrl(receipt()!.txHash)"
-                target="_blank"
-                class="btn btn-primary"
-              >
-                View on Block Explorer
-              </a>
+              @if (receipt()!.explorerUrl) {
+                <a
+                  [href]="receipt()!.explorerUrl!"
+                  target="_blank"
+                  class="btn btn-primary"
+                >
+                  View on Block Explorer
+                </a>
+              }
+              @if (receipt()!.walrusUrl) {
+                <a
+                  [href]="receipt()!.walrusUrl!"
+                  target="_blank"
+                  class="btn btn-outline-info"
+                >
+                  Verify on Walrus
+                </a>
+              }
               <button class="btn btn-outline-secondary" (click)="printReceipt()">
                 Print Receipt
               </button>
             </div>
+
+            <!-- Verification Info -->
+            @if (receipt()!.walrusBlobId || receipt()!.receiptHash) {
+              <div class="mt-4 p-4 border border-info rounded bg-light">
+                <div class="d-flex align-items-center mb-3">
+                  <span class="badge bg-info me-2">✓ Verified</span>
+                  <h6 class="mb-0">Decentralized Storage Proof</h6>
+                </div>
+                
+                <p class="small text-muted mb-3">
+                  This receipt is permanently stored on <strong>Walrus</strong>, a decentralized storage network. 
+                  The data is immutable and can be independently verified by anyone.
+                </p>
+
+                @if (receipt()!.walrusBlobId) {
+                  <div class="mb-3">
+                    <p class="small text-muted mb-1"><strong>Walrus Blob ID:</strong></p>
+                    <div class="d-flex align-items-center">
+                      <code class="small flex-grow-1 bg-white p-2 rounded">{{ receipt()!.walrusBlobId }}</code>
+                      <button
+                        class="btn btn-sm btn-outline-secondary ms-2"
+                        (click)="copyBlobId()"
+                        [class.copied]="blobIdCopied()"
+                      >
+                        {{ blobIdCopied() ? '✓' : 'Copy' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+
+                @if (receipt()!.receiptHash) {
+                  <div class="mb-3">
+                    <p class="small text-muted mb-1"><strong>Content Hash (SHA-256):</strong></p>
+                    <div class="d-flex align-items-center">
+                      <code class="small flex-grow-1 bg-white p-2 rounded">{{ receipt()!.receiptHash }}</code>
+                      <button
+                        class="btn btn-sm btn-outline-secondary ms-2"
+                        (click)="copyHash()"
+                        [class.copied]="hashCopied()"
+                      >
+                        {{ hashCopied() ? '✓' : 'Copy' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+
+                <div class="alert alert-info mb-0 small">
+                  <strong>How to verify:</strong> Anyone can retrieve the receipt from Walrus using the Blob ID 
+                  and verify its authenticity by comparing the SHA-256 hash of the retrieved data with the hash above.
+                </div>
+              </div>
+            }
           </div>
         </div>
 

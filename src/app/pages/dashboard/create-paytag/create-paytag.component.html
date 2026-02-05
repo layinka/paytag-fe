@@ -32,7 +32,7 @@
                   name="handle"
                   [(ngModel)]="handle"
                   (ngModelChange)="onHandleChange()"
-                  placeholder="yinka"
+                  placeholder="adam"
                   required
                   minlength="3"
                   maxlength="20"
@@ -41,7 +41,7 @@
                   [class.is-invalid]="handleInput.invalid && handleInput.touched"
                   [class.is-valid]="handleInput.valid && isAvailable() === true"
                 />
-                <span class="input-group-text">.paytag.base.eth</span>
+                <span class="input-group-text">.paytag.eth</span>
               </div>
               
               @if (handleInput.invalid && handleInput.touched) {
@@ -68,7 +68,7 @@
                 </div>
               } @else if (isAvailable() === false) {
                 <div class="text-danger small mt-1">
-                  ✗ Handle is already taken
+                  ✗ {{ unavailableReason() || 'Handle is already taken' }}
                 </div>
               }
 
@@ -86,7 +86,7 @@
                 id="displayName"
                 name="displayName"
                 [(ngModel)]="displayName"
-                placeholder="Yinka Adewale"
+                placeholder="Audu Adewale"
                 maxlength="50"
               />
               <small class="text-muted">
@@ -100,7 +100,7 @@
                 <div class="card-body">
                   <h6 class="mb-2">Preview</h6>
                   <p class="mb-1">
-                    <strong>{{ handle }}.paytag.base.eth</strong>
+                    <strong>{{ handle }}.paytag.eth</strong>
                   </p>
                   @if (displayName) {
                     <p class="text-muted small mb-0">{{ displayName }}</p>

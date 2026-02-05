@@ -33,13 +33,24 @@ export interface CreatePayTagRequest {
   displayName?: string;
 }
 
+export interface HandleAvailabilityResponse {
+  available: boolean;
+  handle: string;
+  reasons?: {
+    inDatabase: boolean;
+    ensSubdomainExists: boolean;
+  };
+}
+
 // Payment Models
 export interface Payment {
   id: string;
   amount: string;
   asset: string;
+  chain: string;
   txHash: string;
   status: 'completed' | 'pending' | 'failed';
+  receiptPublicId?: string | null;
   createdAt: string;
 }
 
@@ -74,13 +85,22 @@ export interface Receipt {
   id: string;
   receiptPublicId: string;
   paytagHandle: string;
-  displayName: string;
+  paytagName: string;
+  displayName: string | null;
+  receiverAddress: string;
+  chain: string;
+  assetIn: string;
+  amountIn: string;
   amountUSDC: string;
-  asset: string;
   txHash: string;
   fromAddress: string | null;
-  chain: string;
+  blockTimestamp: string | null;
   status: string;
+  explorerUrl: string | null;
+  circleTransferId: string | null;
+  walrusBlobId: string | null;
+  walrusUrl: string | null;
+  receiptHash: string | null;
   createdAt: string;
 }
 

@@ -61,9 +61,9 @@ export class PaytagPublicComponent implements OnInit {
     if (!payTag) return;
 
     try {
-      // Use ethereum: prefix with wallet address and Base chain ID (8453)
+      // Use ethereum: prefix with wallet address and Sepolia chain ID (11155111)
       // This ensures wallets send on the correct network
-      const ethereumUri = `ethereum:${payTag.walletAddress}@8453`;
+      const ethereumUri = `ethereum:${payTag.walletAddress}@11155111 `;
 
       setTimeout(async () => {
         const canvas = document.querySelector('canvas');

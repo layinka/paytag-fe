@@ -24,6 +24,7 @@
                     <th>Date</th>
                     <th>Asset</th>
                     <th>Amount</th>
+                    <th>Blockchain</th>
                     <th>Status</th>
                     <th>Transaction</th>
                   </tr>
@@ -42,13 +43,24 @@
                         <strong>{{ formatAmount(payment.amount) }}</strong>
                       </td>
                       <td>
-                        <span [class]="'badge badge-' + payment.status">
+                        <span class="badge bg-secondary">{{ payment.chain }}</span>
+                      </td>
+                      <td>
+                        <span [class]="getStatusBadgeClass(payment.status)">
                           {{ payment.status }}
                         </span>
                       </td>
                       <td>
+                        @if (payment.receiptPublicId) {
+                          <a
+                            [routerLink]="['/receipt', payment.receiptPublicId]"
+                            class="btn btn-sm btn-outline-secondary me-2"
+                          >
+                            View Receipt
+                          </a>
+                        }
                         <a
-                          [href]="getBlockExplorerUrl(payment.txHash)"
+                          [href]="getBlockExplorerUrl(payment.txHash, payment.chain)"
                           target="_blank"
                           class="btn btn-sm btn-outline-primary"
                         >

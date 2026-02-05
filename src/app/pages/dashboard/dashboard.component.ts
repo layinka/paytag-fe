@@ -2,15 +2,17 @@ import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 import { AuthService } from '../../core/services/auth.service';
 import { PaytagService } from '../../core/services/paytag.service';
 import { PayTag, Payment, Balance } from '../../core/models/api.models';
+import { getStatusBadgeClass } from '../../shared/utils/badge.utils';
 import * as QRCode from 'qrcode';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, NgbTooltip],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -33,6 +35,9 @@ export class DashboardComponent implements OnInit {
   isLoadingBalances = signal(false);
   isLoadingPayments = signal(false);
   linkCopied = signal(false);
+
+  // Utility functions
+  getStatusBadgeClass = getStatusBadgeClass;
 
   ngOnInit(): void {
     this.loadPayTag();
@@ -107,7 +112,7 @@ export class DashboardComponent implements OnInit {
     try {
       // Use ethereum: prefix with wallet address and Base chain ID (8453)
       // This ensures wallets send on the correct network
-      const ethereumUri = `ethereum:${payTag.walletAddress}@8453`;
+      const ethereumUri = `ethereum:${payTag.walletAddress}@11155111`;
 
       // Wait for next tick to ensure canvas is rendered
       setTimeout(async () => {
@@ -166,7 +171,17 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  getBlockExplorerUrl(txHash: string): string {
-    return `https://basescan.org/tx/${txHash}`;
+  getBlockExplorerUrl(txHash: string, chain: string): string {
+    const explorers: Record<string, string> = {
+      'BASE': 'https://basescan.org',
+      'BASE-SEPOLIA': 'https://sepolia.basescan.org',
+      'ETH': 'https://etherscan.io',
+      'ETH-SEPOLIA': 'https://sepolia.etherscan.io',
+      'ETHEREUM': 'https://etherscan.io',
+      'ETHEREUM_SEPOLIA': 'https://sepolia.etherscan.io'
+    };
+    
+    const baseUrl = explorers[chain] || explorers['BASE'];
+    return `${baseUrl}/tx/${txHash}`;
   }
 }

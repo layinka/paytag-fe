@@ -1,13 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap, catchError, of, map } from 'rxjs';
-import { createPublicClient, http, Address, erc20Abi, formatUnits } from 'viem';
-import { base, baseSepolia } from 'viem/chains';
+import { createPublicClient, http, Address, erc20Abi, formatUnits, zeroAddress } from 'viem';
+import { base, baseSepolia, mainnet, sepolia } from 'viem/chains';
 import { ApiService } from './api.service';
 import { 
   PayTag, 
   CreatePayTagRequest, 
   PayTagPayments, 
-  WalletBalance 
+  WalletBalance,
+  HandleAvailabilityResponse
 } from '../models/api.models';
 import { environment } from '../../../environments/environment';
 
@@ -20,11 +21,50 @@ export class PaytagService {
   // Signal for current user's PayTag
   currentPayTag = signal<PayTag | null>(null);
 
+  // Balance cache configuration
+  private readonly BALANCE_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes (configurable)
+  private readonly BALANCE_CACHE_KEY_PREFIX = 'paytag_balance_cache_';
+
+  // Pre-configured viem clients for each chain
+  private clients = {
+    BASE_SEPOLIA: createPublicClient({ chain: baseSepolia, transport: http() }),
+    BASE: createPublicClient({ chain: base, transport: http() }),
+    ETHEREUM: createPublicClient({ chain: mainnet, transport: http() }),
+    ETHEREUM_SEPOLIA: createPublicClient({ chain: sepolia, transport: http() })
+  };
+
   /**
    * Get PayTag by handle (public)
    */
   getPayTagByHandle(handle: string): Observable<PayTag> {
     return this.apiService.get<PayTag>(`/v1/paytags/${handle}`);
+  }
+
+  /**
+   * Clear balance cache for a specific wallet address or all caches
+   */
+  clearBalanceCache(walletAddress?: Address): void {
+    if (typeof window === 'undefined' || !window.sessionStorage) {
+      return;
+    }
+
+    try {
+      if (walletAddress) {
+        // Clear cache for specific address
+        const cacheKey = `${this.BALANCE_CACHE_KEY_PREFIX}${walletAddress.toLowerCase()}`;
+        sessionStorage.removeItem(cacheKey);
+      } else {
+        // Clear all balance caches
+        const keys = Object.keys(sessionStorage);
+        keys.forEach(key => {
+          if (key.startsWith(this.BALANCE_CACHE_KEY_PREFIX)) {
+            sessionStorage.removeItem(key);
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error clearing balance cache:', error);
+    }
   }
 
   /**
@@ -50,7 +90,7 @@ export class PaytagService {
             
       // Fetch on-chain balances
       const balances = await this.fetchOnChainBalances(payTag.walletAddress as Address);
-      console.log('Fetching balances for:', payTag.walletAddress, balances);
+      
       return {
         walletAddress: payTag.walletAddress,
         balances
@@ -66,84 +106,161 @@ export class PaytagService {
 
   /**
    * Fetch on-chain balances for all configured assets and chains
+   * Optimized to query all chains and assets in parallel
    */
-  private async fetchOnChainBalances(walletAddress: Address) {
-    const balances = [];
-    
-    const chains = [
-      { 
-        chain: baseSepolia, 
-        key: 'BASE_SEPOLIA',
-        name: 'Base Sepolia'
-      },
-      { 
-        chain: base, 
-        key: 'BASE',
-        name: 'Base'
-      }
-    ];
-
-    // Fetch balances for each chain
-    for (const { chain, key, name } of chains) {
-      const client = createPublicClient({
-        chain,
-        transport: http()
-      });
-
-      // Fetch balances for each asset
-      for (const [assetSymbol, addresses] of Object.entries(environment.assets)) {
-        const assetAddress = (addresses as any)[key];
-        
-        if (!assetAddress) continue;
-
-        try {
-          let balance: bigint;
-          let decimals: number;
-
-          // Check if it's native asset (zero address)
-          if (assetAddress === '0x0000000000000000000000000000000000000000') {
-            // Native ETH
-            balance = await client.getBalance({ address: walletAddress });
-            decimals = 18;
-          } else {
-            // ERC20 token
-            const [tokenBalance, tokenDecimals] = await Promise.all([
-              client.readContract({
-                address: assetAddress as Address,
-                abi: erc20Abi,
-                functionName: 'balanceOf',
-                args: [walletAddress]
-              }),
-              client.readContract({
-                address: assetAddress as Address,
-                abi: erc20Abi,
-                functionName: 'decimals'
-              })
-            ]);
-            balance = tokenBalance as bigint;
-            decimals = tokenDecimals as number;
-          }
-
-          // Only include non-zero balances
-          if (balance > 0n) {
-            balances.push({
-              token: {
-                id: assetAddress,
-                blockchain: key,
-                name: assetSymbol === 'ETH' ? 'Ethereum' : 'USD Coin',
-                symbol: assetSymbol,
-                decimals
-              },
-              amount: formatUnits(balance, decimals)
-            });
-          }
-        } catch (error) {
-          console.error(`Error fetching ${assetSymbol} balance on ${name}:`, error);
-        }
-      }
+  /**
+   * Get cached balance for a wallet address
+   */
+  private getCachedBalance(walletAddress: Address): any[] | null {
+    if (typeof window === 'undefined' || !window.sessionStorage) {
+      return null;
     }
 
+    try {
+      const cacheKey = `${this.BALANCE_CACHE_KEY_PREFIX}${walletAddress.toLowerCase()}`;
+      const cached = sessionStorage.getItem(cacheKey);
+      
+      if (!cached) return null;
+
+      const { balances, timestamp, address } = JSON.parse(cached);
+      
+      // Verify the cached data is for the correct address (security check)
+      if (address.toLowerCase() !== walletAddress.toLowerCase()) {
+        console.warn('Cache address mismatch, clearing cache');
+        sessionStorage.removeItem(cacheKey);
+        return null;
+      }
+
+      // Check if cache is still valid
+      const now = Date.now();
+      if (now - timestamp < this.BALANCE_CACHE_TTL_MS) {
+        return balances;
+      }
+
+      // Cache expired, remove it
+      sessionStorage.removeItem(cacheKey);
+      return null;
+    } catch (error) {
+      console.error('Error reading balance cache:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Set cached balance for a wallet address
+   */
+  private setCachedBalance(walletAddress: Address, balances: any[]): void {
+    if (typeof window === 'undefined' || !window.sessionStorage) {
+      return;
+    }
+
+    try {
+      const cacheKey = `${this.BALANCE_CACHE_KEY_PREFIX}${walletAddress.toLowerCase()}`;
+      const cacheData = {
+        address: walletAddress.toLowerCase(),
+        balances,
+        timestamp: Date.now()
+      };
+      
+      sessionStorage.setItem(cacheKey, JSON.stringify(cacheData));
+    } catch (error) {
+      console.error('Error writing balance cache:', error);
+    }
+  }
+
+  private async fetchOnChainBalances(walletAddress: Address) {
+    // Check cache first
+    const cachedBalances = this.getCachedBalance(walletAddress);
+    if (cachedBalances) {
+      console.log('Using cached balances for', walletAddress);
+      return cachedBalances;
+    }
+
+    const chains = [
+      { key: 'BASE_SEPOLIA', name: 'Base Sepolia' },
+      { key: 'BASE', name: 'Base' },
+      { key: 'ETHEREUM', name: 'Ethereum Mainnet' },
+      { key: 'ETHEREUM_SEPOLIA', name: 'Ethereum Sepolia' }
+    ];
+
+    // Query all chains in parallel
+    const chainResults = await Promise.allSettled(
+      chains.map(({ key, name }) => this.fetchChainBalances(walletAddress, key, name))
+    );
+
+    // Flatten results from all chains
+    const balances = chainResults
+      .filter((result): result is PromiseFulfilledResult<any[]> => result.status === 'fulfilled')
+      .flatMap(result => result.value);
+
+    // Cache the results
+    this.setCachedBalance(walletAddress, balances);
+
     return balances;
+  }
+
+  /**
+   * Fetch balances for all assets on a single chain in parallel
+   */
+  private async fetchChainBalances(walletAddress: Address, chainKey: string, chainName: string) {
+    const client = this.clients[chainKey as keyof typeof this.clients];
+    
+    // Query all assets on this chain in parallel
+    const assetPromises = Object.entries(environment.assets).map(async ([assetSymbol, addresses]) => {
+      const assetAddress = (addresses as any)[chainKey];
+      
+      if (!assetAddress) return null;
+
+      try {
+        let balance: bigint;
+        let decimals: number;
+
+        // Check if it's native asset (zero address)
+        if (assetAddress === zeroAddress) {
+          // Native ETH
+          balance = await client.getBalance({ address: walletAddress });
+          decimals = 18;
+        } else {
+          // ERC20 token - fetch balance and decimals in parallel
+          const [tokenBalance, tokenDecimals] = await Promise.all([
+            client.readContract({
+              address: assetAddress as Address,
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [walletAddress]
+            }),
+            client.readContract({
+              address: assetAddress as Address,
+              abi: erc20Abi,
+              functionName: 'decimals'
+            })
+          ]);
+          balance = tokenBalance as bigint;
+          decimals = tokenDecimals as number;
+        }
+
+        // Only return non-zero balances
+        if (balance > 0n) {
+          return {
+            token: {
+              id: assetAddress,
+              blockchain: chainKey,
+              name: assetSymbol === 'ETH' ? 'Ethereum' : 'USD Coin',
+              symbol: assetSymbol,
+              decimals
+            },
+            amount: formatUnits(balance, decimals)
+          };
+        }
+        return null;
+      } catch (error) {
+        console.error(`Error fetching ${assetSymbol} balance on ${chainName}:`, error);
+        return null;
+      }
+    });
+
+    const results = await Promise.all(assetPromises);
+    return results.filter((r): r is NonNullable<typeof r> => r !== null);
   }
 
   /**
@@ -194,8 +311,8 @@ export class PaytagService {
   /**
    * Check if handle is available
    */
-  checkHandleAvailability(handle: string): Observable<{ available: boolean; handle: string }> {
-    return this.apiService.get<{ available: boolean; handle: string }>(`/v1/paytags/check/${handle}`);
+  checkHandleAvailability(handle: string): Observable<HandleAvailabilityResponse> {
+    return this.apiService.get<HandleAvailabilityResponse>(`/v1/paytags/check/${handle}`);
   }
 
   /**

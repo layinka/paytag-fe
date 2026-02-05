@@ -1,12 +1,13 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { NgbCollapse, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu } from '@ng-bootstrap/ng-bootstrap';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, NgbCollapse, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
@@ -16,19 +17,10 @@ export class NavbarComponent {
 
   isAuthenticated = this.authService.isAuthenticated;
   userEmail = computed(() => this.authService.user()?.email || '');
-  isMenuOpen = computed(() => false);
-  isDropdownOpen = computed(() => false);
-
-  private menuOpen = false;
-  private dropdownOpen = false;
+  isMenuOpen = signal(false);
 
   toggleMenu(): void {
-    this.menuOpen = !this.menuOpen;
-  }
-
-  toggleDropdown(event: Event): void {
-    event.preventDefault();
-    this.dropdownOpen = !this.dropdownOpen;
+    this.isMenuOpen.update(v => !v);
   }
 
   logout(event: Event): void {

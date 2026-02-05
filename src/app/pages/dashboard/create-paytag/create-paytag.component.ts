@@ -22,6 +22,7 @@ export class CreatePaytagComponent {
   isLoading = signal(false);
   isChecking = signal(false);
   isAvailable = signal<boolean | null>(null);
+  unavailableReason = signal<string>('');
   errorMessage = signal('');
   successMessage = signal('');
 
@@ -30,6 +31,7 @@ export class CreatePaytagComponent {
   onHandleChange(): void {
     // Reset availability
     this.isAvailable.set(null);
+    this.unavailableReason.set('');
     this.errorMessage.set('');
 
     // Clear previous timeout
@@ -53,10 +55,24 @@ export class CreatePaytagComponent {
       next: (response) => {
         this.isChecking.set(false);
         this.isAvailable.set(response.available);
+        
+        // Set detailed reason if not available
+        if (!response.available && response.reasons) {
+          if (response.reasons.inDatabase) {
+            this.unavailableReason.set('Handle already exists in database');
+          } else if (response.reasons.ensSubdomainExists) {
+            this.unavailableReason.set('ENS subdomain already exists');
+          } else {
+            this.unavailableReason.set('Handle is not available');
+          }
+        } else {
+          this.unavailableReason.set('');
+        }
       },
       error: () => {
         this.isChecking.set(false);
         this.isAvailable.set(null);
+        this.unavailableReason.set('');
       }
     });
   }

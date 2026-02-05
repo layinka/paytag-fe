@@ -34,7 +34,7 @@ export class LandingComponent {
   async generateQRCode(): Promise<void> {
     try {
       // Generate QR code with ethereum: prefix so crypto wallets can scan it
-      const ensAddress = `${this.examplePayTag}.paytag.base.eth`;
+      const ensAddress = `${this.examplePayTag}.paytag.eth`;
       // this.qrCodeDataUrl = await QRCode.toDataURL(`ethereum:${ensAddress}`, {
       //   width: 120,
       //   margin: 1,
@@ -43,7 +43,7 @@ export class LandingComponent {
       //     light: '#ffffff'
       //   }
       // });
-      this.qrCodeDataUrl = await QRCode.toDataURL(`ethereum:paytag.base.eth`, {
+      this.qrCodeDataUrl = await QRCode.toDataURL(`ethereum:paytag.eth`, {
         width: 120,
         margin: 1,
         color: {

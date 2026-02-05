@@ -38,7 +38,12 @@
               "node_modules/ngx-spinner/animations/ball-scale-multiple.css",
               "src/styles/theme.scss"
             ],
-            "scripts": []
+            "scripts": [
+              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+            ],
+            "polyfills": [
+              "@angular/localize/init"
+            ]
           },
           "configurations": {
             "production": {

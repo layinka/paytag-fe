@@ -20,7 +20,7 @@
                     <span class="badge bg-accent text-white">Your PayTag</span>
                   </div>
                 </div>
-                <h3 class="mb-2">{{ payTag()?.handle }}.paytag.base.eth</h3>
+                <h3 class="mb-2">{{ payTag()?.handle }}.paytag.eth</h3>
                 <p class="text-muted mb-3">{{ payTag()?.displayName }}</p>
                 <div class="input-group mb-2">
                   <input
@@ -101,19 +101,16 @@
                         </div>
                         <h4 class="mb-3">{{ balance.amount | number:'1.2-2' }}</h4>
                         <div class="d-flex gap-2">
-                          <button class="btn btn-sm btn-outline-primary" disabled>
+                          <button class="btn btn-sm btn-primary" placement="top" ngbTooltip="Coming soon">
                             <small>Send via PayTag</small>
                           </button>
-                          <button class="btn btn-sm btn-outline-primary" disabled>
+                          <button class="btn btn-sm btn-warning" placement="top" ngbTooltip="Coming soon">
                             <small>Send to Address</small>
                           </button>
-                          <button class="btn btn-sm btn-outline-secondary" disabled>
+                          <button class="btn btn-sm btn-info" placement="top" ngbTooltip="Coming soon">
                             <small>Withdraw to Bank</small>
                           </button>
                         </div>
-                        <p class="text-muted small mt-2 mb-0">
-                          <em>Coming soon</em>
-                        </p>
                       </div>
                     </div>
                   </div>
@@ -151,6 +148,7 @@
                     <tr>
                       <th>Asset</th>
                       <th>Amount</th>
+                      <th>Blockchain</th>
                       <th>Status</th>
                       <th>Date</th>
                       <th></th>
@@ -164,14 +162,25 @@
                         </td>
                         <td>{{ formatPaymentAmount(payment.amount) }}</td>
                         <td>
-                          <span [class]="'badge badge-' + payment.status">
+                          <span class="badge bg-secondary">{{ payment.chain }}</span>
+                        </td>
+                        <td>
+                          <span [class]="getStatusBadgeClass(payment.status)">
                             {{ payment.status }}
                           </span>
                         </td>
                         <td>{{ formatDate(payment.createdAt) }}</td>
                         <td>
+                          @if (payment.receiptPublicId) {
+                            <a
+                              [routerLink]="['/receipt', payment.receiptPublicId]"
+                              class="btn btn-sm btn-outline-secondary me-1"
+                            >
+                              Receipt
+                            </a>
+                          }
                           <a
-                            [href]="getBlockExplorerUrl(payment.txHash)"
+                            [href]="getBlockExplorerUrl(payment.txHash, payment.chain)"
                             target="_blank"
                             class="btn btn-sm btn-link"
                           >
