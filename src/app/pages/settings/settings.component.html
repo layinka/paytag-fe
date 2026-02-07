@@ -1,0 +1,120 @@
+<div class="settings-container">
+  <div class="settings-card">
+    <h1>Settings</h1>
+    <p class="subtitle">Manage your PayTag preferences</p>
+
+    @if (loading()) {
+      <div class="loading">Loading settings...</div>
+    } @else if (error()) {
+      <div class="error-banner">
+        {{ error() }}
+      </div>
+    } @else {
+      <form (submit)="saveSettings($event)" class="settings-form">
+        <!-- AutoSwap Section -->
+        <div class="settings-section">
+          <h2>AutoSwap to USDC</h2>
+          <p class="section-description">
+            Automatically convert incoming ETH to USDC using Uniswap V4. 
+            When enabled, ETH payments will be swapped to USDC immediately after receipt.
+          </p>
+
+          <div class="form-group">
+            <label class="toggle-label">
+              <input 
+                type="checkbox" 
+                [checked]="settings().autoswapEnabled"
+                (change)="toggleAutoswap($event)"
+                class="toggle-input"
+              />
+              <span class="toggle-switch"></span>
+              <span class="toggle-text">
+                {{ settings().autoswapEnabled ? 'Enabled' : 'Disabled' }}
+              </span>
+            </label>
+          </div>
+
+          @if (settings().autoswapEnabled) {
+            <div class="autoswap-options">
+              <!-- Slippage Tolerance -->
+              <div class="form-group">
+                <label for="slippage">
+                  Slippage Tolerance
+                  <span class="helper-text">
+                    Maximum price movement allowed ({{ settings().autoswapSlippageBps / 100 }}%)
+                  </span>
+                </label>
+                <div class="input-with-suffix">
+                  <input 
+                    type="number" 
+                    id="slippage"
+                    [value]="settings().autoswapSlippageBps"
+                    (input)="updateSlippage($event)"
+                    [min]="settings().limits.minSlippageBps"
+                    [max]="settings().limits.maxSlippageBps"
+                    step="5"
+                    class="form-input"
+                  />
+                  <span class="input-suffix">basis points</span>
+                </div>
+                <div class="range-info">
+                  Min: {{ settings().limits.minSlippageBps }} ({{ settings().limits.minSlippageBps / 100 }}%) • 
+                  Max: {{ settings().limits.maxSlippageBps }} ({{ settings().limits.maxSlippageBps / 100 }}%)
+                </div>
+              </div>
+
+              <!-- Minimum Amount (Optional) -->
+              <div class="form-group">
+                <label for="minAmount">
+                  Minimum Amount (Optional)
+                  <span class="helper-text">
+                    Only autoswap if payment exceeds this amount
+                  </span>
+                </label>
+                <div class="input-with-suffix">
+                  <input 
+                    type="text" 
+                    id="minAmount"
+                    [value]="getMinAmountEth()"
+                    (input)="updateMinAmount($event)"
+                    placeholder="0.01"
+                    class="form-input"
+                  />
+                  <span class="input-suffix">ETH</span>
+                </div>
+              </div>
+
+              <!-- Info Box -->
+              <div class="info-box">
+                <strong>ℹ️ How it works:</strong>
+                <ul>
+                  <li>ETH payments are automatically swapped to USDC via Uniswap V4</li>
+                  <li>Swaps happen on Ethereum Sepolia testnet</li>
+                  <li>Maximum {{ settings().limits.maxEthPerSwap }} ETH per swap</li>
+                  <li>You'll receive a receipt with both the deposit and swap transaction</li>
+                </ul>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Save Button -->
+        <div class="form-actions">
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="saving()"
+          >
+            {{ saving() ? 'Saving...' : 'Save Settings' }}
+          </button>
+        </div>
+
+        @if (successMessage()) {
+          <div class="success-banner">
+            {{ successMessage() }}
+          </div>
+        }
+      </form>
+    }
+  </div>
+</div>
